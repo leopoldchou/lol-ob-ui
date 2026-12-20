@@ -21,8 +21,8 @@ export default {
       teamMembers: {},
       topOverviewData: {
         gameTime: "00:00",
-        teamOrder: { score: 0, gold: 0, turret: 0, inhib: 0, baron: 0, dragon: 0, herald: 0, grub: 0, },
-        teamChaos: { score: 0, gold: 0, turret: 0, inhib: 0, baron: 0, dragon: 0, herald: 0, grub: 0, },
+        teamOrder: { score: 0, gold: 0, turret: 0, inhib: 0, baron: 0, herald: 0, grub: 0, dragon: [], },
+        teamChaos: { score: 0, gold: 0, turret: 0, inhib: 0, baron: 0, herald: 0, grub: 0, dragon: [], },
       },
     }
   },
@@ -63,30 +63,30 @@ export default {
       });
       return eventsNames;
     },
-    get_kill_event_count(eventsList, eventName, teamMembers) {
+    get_specific_kill_events(eventsList, eventName, teamMembers) {
       if (!eventsList || !eventName || !teamMembers) return null;
-      let eventsCount = { teamOrder: 0, teamChaos: 0, };
+      let killEvents = { teamOrder: [], teamChaos: [], };
       eventsList.forEach((item, index) => {
         if (item.EventName === eventName) {
-          if (teamMembers.teamOrder.includes(item.KillerName)) ++eventsCount.teamOrder;
-          else if (teamMembers.teamChaos.includes(item.KillerName)) ++eventsCount.teamChaos;
+          if (teamMembers.teamOrder.includes(item.KillerName)) killEvents.teamOrder.push(item);
+          else if (teamMembers.teamChaos.includes(item.KillerName)) killEvents.teamChaos.push(item);
         }
       });
-      return eventsCount;
+      return killEvents;
     },
     update_topOverviewData(eventsList, teamMembers) {
-      const eventCountChampionKill = this.get_kill_event_count(eventsList, "ChampionKill", teamMembers);
-      const eventCountTurretKilled = this.get_kill_event_count(eventsList, "TurretKilled", teamMembers);
-      const eventCountInhibKilled = this.get_kill_event_count(eventsList, "InhibKilled", teamMembers);
-      const eventCountDragonKill = this.get_kill_event_count(eventsList, "DragonKill", teamMembers);
-      this.topOverviewData.teamOrder.score += eventCountChampionKill.teamOrder;
-      this.topOverviewData.teamChaos.score += eventCountChampionKill.teamChaos;
-      this.topOverviewData.teamOrder.turret += eventCountTurretKilled.teamOrder;
-      this.topOverviewData.teamChaos.turret += eventCountTurretKilled.teamChaos;
-      this.topOverviewData.teamChaos.inhib += eventCountInhibKilled.teamChaos;
-      this.topOverviewData.teamChaos.inhib += eventCountInhibKilled.teamChaos;
-      this.topOverviewData.teamChaos.dragon += eventCountDragonKill.teamChaos;
-      this.topOverviewData.teamChaos.dragon += eventCountDragonKill.teamChaos;
+      const eventChampionKill = this.get_specific_kill_events(eventsList, "ChampionKill", teamMembers);
+      const eventTurretKilled = this.get_specific_kill_events(eventsList, "TurretKilled", teamMembers);
+      const eventInhibKilled = this.get_specific_kill_events(eventsList, "InhibKilled", teamMembers);
+      const eventDragonKill = this.get_specific_kill_events(eventsList, "DragonKill", teamMembers);
+      this.topOverviewData.teamOrder.score += eventChampionKill.teamOrder.length;
+      this.topOverviewData.teamChaos.score += eventChampionKill.teamChaos.length;
+      this.topOverviewData.teamOrder.turret += eventTurretKilled.teamOrder.length;
+      this.topOverviewData.teamChaos.turret += eventTurretKilled.teamChaos.length;
+      this.topOverviewData.teamOrder.inhib += eventInhibKilled.teamOrder.length;
+      this.topOverviewData.teamChaos.inhib += eventInhibKilled.teamChaos.length;
+      this.topOverviewData.teamOrder.dragon = eventDragonKill.teamOrder;
+      this.topOverviewData.teamChaos.dragon = eventDragonKill.teamChaos;
     },
   },
   mounted() {
@@ -115,10 +115,6 @@ $gap: 8px;
   top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 1400px;
-  height: 80px;
-  border-radius: 12px;
-  overflow: hidden;
 }
 .bottom-scoreboard {
   position: fixed;
